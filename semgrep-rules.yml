@@ -1,0 +1,75 @@
+rules:
+  - id: fix1-sql-injection
+    languages: [javascript]
+    severity: ERROR
+    message: User input is joined into an SQL query. Use a parameterized query.
+    pattern: |
+      var $Q = <... req.body.$F ...>;
+      ...
+      $DB.sequelize.query($Q, ...)
+
+  - id: fix2-no-sanitization
+    languages: [javascript]
+    severity: WARNING
+    message: Raw input is stored in a product. Sanitize it first.
+    pattern: product.$A = req.body.$F
+
+  - id: fix3-no-validation
+    languages: [javascript]
+    severity: WARNING
+    message: Product is saved without validating the input.
+    patterns:
+      - pattern: |
+          module.exports.modifyProductSubmit = function ($REQ, $RES) { ... }
+      - pattern-not: |
+          module.exports.modifyProductSubmit = function ($REQ, $RES) {
+            ...
+            if (!isValidProduct($INPUT)) { ... }
+            ...
+          }
+
+  - id: fix4-error-leak
+    languages: [javascript]
+    severity: ERROR
+    message: Internal error details are shown to the user.
+    patterns:
+      - pattern-inside: $PROMISE.catch($ERR => { ... })
+      - pattern: req.flash($TYPE, $ERR)
+
+  - id: fix5-edit-any-user
+    languages: [javascript]
+    severity: ERROR
+    message: User record is chosen by an ID sent from the browser.
+    pattern: |
+      $DB.User.find({ where: { 'id': req.body.id } })
+    
+  - id: fix6-no-role-check
+    languages: [javascript]
+    severity: ERROR
+    message: User list is returned without an admin role check.
+    patterns:
+      - pattern: |
+          module.exports.listUsersAPI = function ($REQ, $RES) { ... }
+      - pattern-not: |
+          module.exports.listUsersAPI = function ($REQ, $RES) {
+            ...
+            if (<... $REQ.user.role !== 'admin' ...>) { ... }
+            ...
+          }
+
+  - id: fix6-all-user-columns
+    languages: [javascript]
+    severity: WARNING
+    message: All user columns are returned, including the password hash.
+    patterns:
+      - pattern: $DB.User.findAll(...)
+      - pattern-not: |
+          $DB.User.findAll({ attributes: $COLUMNS })
+
+  - id: fix7-unescaped-output
+    languages: [generic]
+    severity: ERROR
+    message: Unescaped EJS output can run script. Use the escaped tag.
+    paths:
+      include: ["*.ejs"]
+    pattern-regex: <%-\s*output\.

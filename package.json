@@ -1,0 +1,17 @@
+{
+  "name": "secure-lab",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "jest"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "ejs": "^7.0.2",
+    "jest": "^30.5.2"
+  }
+}
